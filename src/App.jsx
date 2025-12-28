@@ -303,9 +303,28 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Lock body scroll when menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => { document.body.style.overflow = 'unset'; };
+  }, [isOpen]);
+
   return (
-    <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-[#0a192f]/90 backdrop-blur-md shadow-lg border-b border-[#64ffda]/10' : 'bg-transparent'}`}>
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 py-4 flex justify-between items-center">
+    <nav className="fixed top-0 w-full z-50 transition-all duration-300">
+      {/* Background Layer - Handles Blur/Color independently to avoid trapping fixed children */}
+      <div 
+        className={`absolute inset-0 transition-all duration-300 ${
+          scrolled 
+            ? 'bg-[#0a192f]/90 backdrop-blur-md shadow-lg border-b border-[#64ffda]/10' 
+            : 'bg-transparent'
+        }`} 
+      />
+
+      <div className="max-w-[1600px] mx-auto px-6 md:px-12 py-4 flex justify-between items-center relative z-20">
         <Magnetic>
           <a href="#" className="flex items-center gap-2 text-[#64ffda] font-mono font-bold text-xl group cursor-none">
             <div className="p-2 bg-[#64ffda]/10 rounded-lg border border-[#64ffda]/20 group-hover:bg-[#64ffda]/20 transition-colors">
@@ -329,7 +348,7 @@ const Navbar = () => {
           ))}
         </div>
 
-        <div className="md:hidden z-50">
+        <div className="md:hidden">
           <motion.button 
             onClick={() => setIsOpen(!isOpen)}
             whileHover={{ scale: 1.05 }}
@@ -367,30 +386,30 @@ const Navbar = () => {
             </AnimatePresence>
           </motion.button>
         </div>
-
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, x: '100%' }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: '100%' }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed inset-0 bg-[#0a192f] z-40 flex flex-col items-center justify-center gap-8 md:hidden"
-            >
-              {['About', 'Education', 'Skills', 'Projects', 'Contact'].map((item, i) => (
-                <a 
-                  key={item}
-                  href={`#${item.toLowerCase()}`}
-                  onClick={() => setIsOpen(false)}
-                  className="font-mono text-2xl text-slate-300 hover:text-[#64ffda] uppercase tracking-widest"
-                >
-                  <span className="text-[#64ffda] mr-2">0{i + 1}.</span>{item}
-                </a>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, x: '100%' }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: '100%' }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="fixed inset-0 bg-[#0a192f] z-10 flex flex-col items-center justify-center gap-8 md:hidden"
+          >
+            {['About', 'Education', 'Skills', 'Projects', 'Contact'].map((item, i) => (
+              <a 
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                onClick={() => setIsOpen(false)}
+                className="font-mono text-2xl text-slate-300 hover:text-[#64ffda] uppercase tracking-widest"
+              >
+                <span className="text-[#64ffda] mr-2">0{i + 1}.</span>{item}
+              </a>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 };
@@ -412,7 +431,7 @@ const JobTitleRotator = () => {
   }, []);
 
   return (
-    <span className="text-[#64ffda] font-bold inline-block min-w-[280px] text-left">
+    <span className="text-[#64ffda] font-bold inline-block min-w-[280px] h-16 relative overflow-adden">
       <AnimatePresence mode="wait">
         <motion.span
           key={titles[index]}
@@ -481,8 +500,8 @@ const Hero = () => {
           <div className="flex justify-center items-center">
             <RevealOnScroll delay={0.3}>
               <div className="relative w-[280px] h-[280px] md:w-[450px] md:h-[450px] ml-0 md:ml-24 group">
-                <div className="absolute inset-0 border-2 border-[#64ffda] rounded-lg translate-x-4 translate-y-4 group-hover:translate-x-2 group-hover:translate-y-2 transition-transform duration-300 z-0"></div>
-                <div className="relative w-full h-full bg-[#112240] rounded-lg overflow-hidden shadow-2xl z-10 filter grayscale group-hover:grayscale-0 transition-all duration-500 cursor-none">
+                <div className="absolute inset-0 border-2 border-[#64ffda] rounded-lg translate-x-4 translate-y-4 md:group-hover:translate-x-2 md:group-hover:translate-y-2 transition-transform duration-300 z-0"></div>
+                <div className="relative w-full h-full bg-[#112240] rounded-lg overflow-hidden shadow-2xl z-10 filter grayscale md:group-hover:grayscale-0 transition-all duration-500 cursor-none">
                   <img 
                     src={PROFILE.image} 
                     alt={PROFILE.name} 
@@ -492,7 +511,7 @@ const Hero = () => {
                       e.target.src = "https://api.dicebear.com/7.x/avataaars/svg?seed=Rolan&backgroundColor=b6e3f4";
                     }}
                   />
-                  <div className="absolute inset-0 bg-[#64ffda]/20 group-hover:bg-transparent transition-all duration-300 mix-blend-multiply"></div>
+                  <div className="absolute inset-0 bg-[#64ffda]/20 md:group-hover:bg-transparent transition-all duration-300 mix-blend-multiply"></div>
                 </div>
               </div>
             </RevealOnScroll>
@@ -659,14 +678,14 @@ const Projects = ({ onProjectClick }) => {
                 </div>
 
                 <div className={`lg:col-span-5 relative h-[300px] md:h-[360px] w-full rounded-lg bg-[#112240] border border-slate-700 overflow-hidden shadow-2xl ${index % 2 === 0 ? 'lg:order-2' : 'lg:order-1'} order-1`}>
-                  <div className="absolute inset-0 bg-[#0a192f]/40 z-10 group-hover:bg-transparent transition-all duration-500" />
+                  <div className="absolute inset-0 bg-[#0a192f]/40 z-10 md:group-hover:bg-transparent transition-all duration-500" />
                   
                   <div className="w-full h-full flex items-center justify-center p-0 bg-[#0d1f3a] relative overflow-hidden">
                       {project.image ? (
                           <img 
                             src={project.image} 
                             alt={project.title} 
-                            className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                            className="w-full h-full object-cover transform md:group-hover:scale-105 transition-transform duration-700 ease-out"
                             style={{ objectPosition: 'center center' }} 
                             onError={(e) => {
                                 e.target.style.display = 'none';
@@ -743,12 +762,12 @@ const ProjectModal = ({ project, onClose }) => {
                 <img 
                   src={project.modalImage || project.image} 
                   alt={project.title} 
-                  className="w-full h-auto object-cover hover:scale-[1.02] transition-transform duration-700" 
+                  className="w-full h-auto object-cover md:hover:scale-[1.02] transition-transform duration-700" 
                 />
              </div>
           )}
 
-          <div className="grid grid-cols-3 gap-4 py-6 border-y border-slate-700/50">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-6 border-y border-slate-700/50">
             {project.metrics.map((m, i) => (
               <div key={i} className="text-center p-3 rounded bg-[#0a192f]/50">
                 <div className="text-xl font-bold text-[#64ffda] mb-1">{m.value}</div>
@@ -766,7 +785,7 @@ const ProjectModal = ({ project, onClose }) => {
 
 const Contact = () => {
   return (
-    <section id="contact" className="py-24 md:py-32 px-6 w-full text-center relative z-10 ml-auto mr-auto">
+    <section id="contact" className="py-20 md:py-32 px-6 w-full text-center relative z-10 ml-0 md:ml-2">
       <div className="max-w-[700px] mx-auto">
         <RevealOnScroll>
           <div className="text-[#64ffda] font-mono mb-4 text-sm md:text-lg tracking-widest">05. WHAT'S NEXT?</div>
@@ -787,7 +806,7 @@ const Contact = () => {
              </Magnetic>
              <Magnetic>
               <a 
-                  href="ROLANCV.pdf"
+                  href="./ROLANCV.pdf"
                   download="ROLANCV.pdf"
                   className="px-8 py-4 bg-[#64ffda] text-[#0a192f] font-mono font-bold text-sm rounded hover:bg-[#64ffda]/80 transition-all flex items-center justify-center gap-2 cursor-none"
               >
