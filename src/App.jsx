@@ -307,7 +307,7 @@ const Navbar = () => {
     <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-[#0a192f]/90 backdrop-blur-md shadow-lg border-b border-[#64ffda]/10' : 'bg-transparent'}`}>
       <div className="max-w-[1600px] mx-auto px-6 md:px-12 py-4 flex justify-between items-center">
         <Magnetic>
-          <a href="#" className="flex items-center gap-2 text-[#64ffda] font-mono font-bold text-xl group cursor-pointer">
+          <a href="#" className="flex items-center gap-2 text-[#64ffda] font-mono font-bold text-xl group cursor-none">
             <div className="p-2 bg-[#64ffda]/10 rounded-lg border border-[#64ffda]/20 group-hover:bg-[#64ffda]/20 transition-colors">
               <Terminal size={24} />
             </div>
@@ -330,9 +330,42 @@ const Navbar = () => {
         </div>
 
         <div className="md:hidden z-50">
-          <button onClick={() => setIsOpen(!isOpen)} className="text-[#64ffda] p-2 hover:bg-[#64ffda]/10 rounded-md">
-            {isOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
+          <motion.button 
+            onClick={() => setIsOpen(!isOpen)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="relative w-12 h-12 flex items-center justify-center bg-[#112240] border border-slate-700 rounded-full hover:border-[#64ffda] transition-colors shadow-lg group overflow-hidden"
+            aria-label="Toggle Menu"
+          >
+            {/* Background Gradient Effect */}
+            <div className="absolute inset-0 bg-[#64ffda]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            
+            <AnimatePresence mode="wait">
+              {isOpen ? (
+                <motion.div
+                  key="close"
+                  initial={{ opacity: 0, rotate: -90 }}
+                  animate={{ opacity: 1, rotate: 0 }}
+                  exit={{ opacity: 0, rotate: 90 }}
+                  transition={{ duration: 0.2 }}
+                  className="relative z-10 text-[#64ffda]"
+                >
+                  <X size={24} />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="menu"
+                  initial={{ opacity: 0, rotate: 90 }}
+                  animate={{ opacity: 1, rotate: 0 }}
+                  exit={{ opacity: 0, rotate: -90 }}
+                  transition={{ duration: 0.2 }}
+                  className="relative z-10 text-slate-300 group-hover:text-[#64ffda] transition-colors"
+                >
+                  <Menu size={24} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.button>
         </div>
 
         <AnimatePresence>
@@ -399,8 +432,9 @@ const JobTitleRotator = () => {
 const Hero = () => {
   return (
     <section id="about" className="min-h-screen flex items-center pt-24 md:pt-20 relative z-10">
-      <div className="w-full max-w-[1600px] mx-auto px-6 md:px-12 lg:px-24">
-        <div className="flex flex-col-reverse lg:grid lg:grid-cols-2 gap-12 items-center">
+      {/* Reduced max-width from 1600px to 7xl and adjusted padding for better centering/spacing */}
+      <div className="w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-8">
+        <div className="flex flex-col-reverse lg:grid lg:grid-cols-2 gap-16 items-center">
           
           <div className="space-y-6 md:space-y-8 text-center lg:text-left">
             <RevealOnScroll delay={0.1}>
@@ -446,9 +480,9 @@ const Hero = () => {
 
           <div className="flex justify-center items-center">
             <RevealOnScroll delay={0.3}>
-              <div className="relative w-[280px] h-[280px] md:w-[500px] md:h-[500px] group">
+              <div className="relative w-[280px] h-[280px] md:w-[450px] md:h-[450px] ml-0 md:ml-24 group">
                 <div className="absolute inset-0 border-2 border-[#64ffda] rounded-lg translate-x-4 translate-y-4 group-hover:translate-x-2 group-hover:translate-y-2 transition-transform duration-300 z-0"></div>
-                <div className="relative w-full h-full bg-[#112240] rounded-lg overflow-hidden shadow-2xl z-10 filter grayscale group-hover:grayscale-0 transition-all duration-500 cursor-pointer">
+                <div className="relative w-full h-full bg-[#112240] rounded-lg overflow-hidden shadow-2xl z-10 filter grayscale group-hover:grayscale-0 transition-all duration-500 cursor-none">
                   <img 
                     src={PROFILE.image} 
                     alt={PROFILE.name} 
@@ -571,7 +605,7 @@ const Skills = () => {
                  </h4>
                  <div className="flex flex-wrap gap-2">
                     {SKILL_DATA.soft.map((s, i) => (
-                       <span key={i} className="px-3 py-1 bg-[#0a192f] text-slate-400 text-xs rounded-full border border-slate-700 hover:border-[#64ffda]/50 transition-colors cursor-default">
+                       <span key={i} className="px-3 py-1 bg-[#0a192f] text-slate-400 text-xs rounded-full border border-slate-700 hover:border-[#64ffda]/50 transition-colors cursor-none">
                           {s}
                        </span>
                     ))}
@@ -602,7 +636,7 @@ const Projects = ({ onProjectClick }) => {
             <RevealOnScroll key={project.id} delay={index * 0.1}>
               <motion.div 
                 onClick={() => onProjectClick(project)}
-                className="group relative grid lg:grid-cols-12 gap-8 items-center cursor-pointer"
+                className="group relative grid lg:grid-cols-12 gap-8 items-center cursor-none"
                 whileHover={{ y: -5 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
@@ -634,13 +668,20 @@ const Projects = ({ onProjectClick }) => {
                             alt={project.title} 
                             className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
                             style={{ objectPosition: 'center center' }} 
+                            onError={(e) => {
+                                e.target.style.display = 'none';
+                                e.target.nextSibling.style.display = 'flex';
+                            }}
                           />
                       ) : (
                           <div className="w-full h-full flex items-center justify-center">
-                            {/* Fallback using Icon Component */}
                             <project.Icon className="text-white w-16 h-16" />
                           </div>
                       )}
+                      {/* Fallback container if image fails */}
+                      <div className="w-full h-full flex items-center justify-center absolute inset-0 bg-[#0d1f3a] hidden">
+                         <project.Icon className="text-white w-16 h-16" />
+                      </div>
                   </div>
                 </div>
               </motion.div>
@@ -716,18 +757,7 @@ const ProjectModal = ({ project, onClose }) => {
             ))}
           </div>
 
-          <div className="flex gap-4">
-            <Magnetic>
-                <a href="#" className="w-full px-6 py-4 bg-[#64ffda] text-[#0a192f] font-bold text-center rounded hover:bg-[#64ffda]/80 transition-colors flex items-center justify-center gap-2">
-                <Github size={18} /> View Code
-                </a>
-            </Magnetic>
-            <Magnetic>
-                <a href="#" className="w-full px-6 py-4 border border-[#64ffda] text-[#64ffda] font-bold text-center rounded hover:bg-[#64ffda]/10 transition-colors flex items-center justify-center gap-2">
-                <ExternalLink size={18} /> Live Demo
-                </a>
-            </Magnetic>
-          </div>
+          {/* Buttons removed as requested */}
         </div>
       </motion.div>
     </motion.div>
@@ -750,15 +780,16 @@ const Contact = () => {
              <Magnetic>
               <a 
                   href={`mailto:${PROFILE.email}`}
-                  className="px-8 py-4 border border-[#64ffda] bg-[#64ffda]/5 text-[#64ffda] font-mono text-sm rounded hover:bg-[#64ffda]/10 transition-all"
+                  className="px-8 py-4 border border-[#64ffda] bg-[#64ffda]/5 text-[#64ffda] font-mono text-sm rounded hover:bg-[#64ffda]/10 transition-all cursor-none flex items-center justify-center gap-2"
               >
                   Say Hello
               </a>
              </Magnetic>
              <Magnetic>
               <a 
-                  href="/resume.pdf"
-                  className="px-8 py-4 bg-[#64ffda] text-[#0a192f] font-mono font-bold text-sm rounded hover:bg-[#64ffda]/80 transition-all flex items-center justify-center gap-2"
+                  href="ROLANCV.pdf"
+                  download="ROLANCV.pdf"
+                  className="px-8 py-4 bg-[#64ffda] text-[#0a192f] font-mono font-bold text-sm rounded hover:bg-[#64ffda]/80 transition-all flex items-center justify-center gap-2 cursor-none"
               >
                   <Download size={18} /> Download CV
               </a>
@@ -772,22 +803,17 @@ const Contact = () => {
              <div className="text-[#64ffda] font-mono text-xs mb-6 uppercase tracking-widest">Connect with me</div>
              <div className="flex gap-8 justify-center text-slate-300">
                {/* GitHub */}
-               <a href={`https://${PROFILE.github}`} className="hover:text-[#64ffda] transition-colors p-3 bg-slate-800/50 rounded-full border border-slate-700 hover:border-[#64ffda]/50 group" title="GitHub">
+               <a href={`https://${PROFILE.github}`} className="cursor-none hover:text-[#64ffda] transition-colors p-3 bg-slate-800/50 rounded-full border border-slate-700 hover:border-[#64ffda]/50 group" title="GitHub">
                  <Github size={24} className="group-hover:scale-110 transition-transform"/>
                </a>
                
                {/* Email Icon */}
-               <a href={`mailto:${PROFILE.email}`} className="hover:text-[#64ffda] transition-colors p-3 bg-slate-800/50 rounded-full border border-slate-700 hover:border-[#64ffda]/50 group" title="Send Email">
+               <a href={`mailto:${PROFILE.email}`} className="cursor-none hover:text-[#64ffda] transition-colors p-3 bg-slate-800/50 rounded-full border border-slate-700 hover:border-[#64ffda]/50 group" title="Send Email">
                  <Mail size={24} className="group-hover:scale-110 transition-transform"/>
                </a>
 
-               {/* LinkedIn / Globe */}
-               <a href="#" className="hover:text-[#64ffda] transition-colors p-3 bg-slate-800/50 rounded-full border border-slate-700 hover:border-[#64ffda]/50 group" title="Website/LinkedIn">
-                 <Globe size={24} className="group-hover:scale-110 transition-transform"/>
-               </a>
-
                {/* Location Icon (Static with Tooltip effect on hover) */}
-               <div className="group relative p-3 bg-slate-800/50 rounded-full border border-slate-700 hover:border-[#64ffda]/50 cursor-default" title="Location">
+               <div className="group relative p-3 bg-slate-800/50 rounded-full border border-slate-700 hover:border-[#64ffda]/50 cursor-none" title="Location">
                  <MapPin size={24} className="group-hover:text-[#64ffda] transition-colors group-hover:scale-110" />
                  <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[#112240] text-slate-300 text-xs py-1 px-3 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap border border-slate-700 shadow-lg pointer-events-none">
                    {PROFILE.location}
@@ -804,9 +830,6 @@ const Contact = () => {
 const Footer = () => (
   <footer className="w-full py-6 text-center bg-[#020c1b] border-t border-slate-800 relative z-10">
     <div className="px-6">
-      <div className="font-mono text-xs text-slate-500 hover:text-[#64ffda] transition-colors cursor-default mb-1">
-        Built with React, Tailwind & Framer Motion
-      </div>
       <div className="text-[10px] text-slate-600 font-mono">
         &copy; 2025 {PROFILE.name}. All rights reserved.
       </div>
