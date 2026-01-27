@@ -25,7 +25,7 @@ const PROFILE = {
   email: "Sotomayorrolan3@gmail.com",
   github: "github.com/PikuFuka",
   summary: "Motivated Computer Science enthusiast with a strong technical foundation. From building combat robots to fine-tuning NLP models, I love applying technology in dynamic environments to create innovation.",
-  image: "./1x1 RULEN.jpg" 
+  image: "1x1 RULEN.jpg" 
 };
 
 const EDUCATION = [
