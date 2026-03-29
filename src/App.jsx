@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, memo } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { 
   Github, Mail, MapPin, Terminal, Database, Brain, Code, Cpu, 
   ExternalLink, ChevronDown, User, Layers, ArrowRight, Activity, 
@@ -966,6 +967,8 @@ const App = () => {
               />
             )}
           </AnimatePresence>
+
+          <SpeedInsights />
         </div>
       )}
     </>
